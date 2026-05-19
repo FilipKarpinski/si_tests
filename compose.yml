@@ -1,0 +1,73 @@
+x-app: &default-app
+  build:
+    context: "."
+    args:
+      UID: "${UID:-1000}"
+      GID: "${GID:-1000}"
+      UV_INSTALL_DEV: "${UV_INSTALL_DEV:-false}"
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-false}"
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: "${DOCKER_RESTART_POLICY:-unless-stopped}"
+  stop_grace_period: "3s"
+  tty: true
+  volumes:
+    - "./src:/app/src:z"
+  develop:
+    watch:
+        - action: rebuild
+          path: ./pyproject.toml
+        - action: rebuild
+          path: ./uv.lock
+  env_file:
+    - ".env"
+
+services:
+  app:
+    <<: [*default-app]
+    ports:
+      - "8000:8000"
+    command: ["granian", "--interface", "asgi", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: "60s"
+      timeout: "3s"
+      start_period: "5s"
+      retries: 3
+    
+  
+  app-debug:
+    <<: [*default-app]
+    build:
+      context: "."
+      args:
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+        UV_INSTALL_DEV: "true"
+        DJANGO_DEBUG: "true"
+    ports:
+      - "8000:8000"
+      - "5678:5678"
+    command: ["python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "-m", "django", "runserver", "--noreload", "0.0.0.0:8000"]
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_HOST_AUTH_METHOD: "trust"
+    ports:
+      - "5432:5432"
+    volumes:
+      - "db:/var/lib/postgresql/data"
+    restart: unless-stopped
+    stop_grace_period: "3s"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d ${POSTGRES_DB} -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db: {}
