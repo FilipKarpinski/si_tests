@@ -36,7 +36,7 @@ extend-exclude = ["migrations", "static"]
 
 [tool.ruff.lint]
 select = ["ALL"]
-ignore = ["D100", "D101", "D103", "D104", "D203", "D212", "COM812"]
+ignore = ["D100", "D101", "D103", "D104", "D107", "D203", "D212", "COM812"]
 
 [tool.ruff.lint.per-file-ignores]
-"*/tests/**.py" = ["S101"]
+"*/tests/**.py" = ["S101", "D102", "PLR2004"]

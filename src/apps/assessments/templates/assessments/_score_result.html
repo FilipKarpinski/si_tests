@@ -1,0 +1,8 @@
+{% if result %}
+{{ result.normalized|floatformat:2 }}
+<span id="classification-{{ result.category_key }}" hx-swap-oob="true">
+  <span class="{{ result.classification.badge_classes }}">{{ result.classification.label }}</span>
+</span>
+{% else %}
+—
+{% endif %}
