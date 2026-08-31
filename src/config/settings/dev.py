@@ -9,5 +9,6 @@ INSTALLED_APPS += ["debug_toolbar"]  # noqa: F405
 
 MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]  # noqa: F405
 
-# required by debug_toolbar; 172.18.0.1 is the Docker bridge gateway (host browser IP inside container)
+# required by debug_toolbar; 172.18.0.1 is Docker bridge gateway
+
 INTERNAL_IPS = ["127.0.0.1", "172.18.0.1"]

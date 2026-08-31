@@ -1,0 +1,9 @@
+{% if age is not None %}
+Age: <strong>{{ age }}</strong> yrs
+<script>
+  document.getElementById('child-age').value = '{{ age }}';
+  document.querySelectorAll('input[name="score"]').forEach(function(input) {
+    if (input.value !== '') htmx.trigger(input, 'input');
+  });
+</script>
+{% endif %}
