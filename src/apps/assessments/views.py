@@ -3,6 +3,7 @@ from http import HTTPStatus
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.views.decorators.http import require_POST
 
 from apps.assessments.forms import (
     DEFAULT_CHILD_AGE_YEARS,
@@ -28,10 +29,8 @@ def index(request: HttpRequest) -> HttpResponse:
     )
 
 
+@require_POST
 def api_age(request: HttpRequest) -> HttpResponse:
-    if request.method != "POST":
-        return HttpResponse(status=HTTPStatus.METHOD_NOT_ALLOWED)
-
     form = AgeDatesForm(request.POST)
     if not form.is_valid():
         return HttpResponse(status=HTTPStatus.UNPROCESSABLE_ENTITY)
@@ -43,10 +42,8 @@ def api_age(request: HttpRequest) -> HttpResponse:
     return render(request, "assessments/_age_display.html", {"age": age})
 
 
+@require_POST
 def api_normalize(request: HttpRequest) -> HttpResponse:
-    if request.method != "POST":
-        return HttpResponse(status=HTTPStatus.METHOD_NOT_ALLOWED)
-
     category_key = request.POST.get("category_key", "")
     age_raw = request.POST.get("age", "")
     score_raw = request.POST.get("score", "")

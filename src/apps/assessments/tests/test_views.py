@@ -45,6 +45,12 @@ class TestAgeView:
         )
         assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
 
+    def test_get_returns_405_with_allow_header(self, client: Client) -> None:
+        response = client.get("/api/age/")
+        assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+        # RFC 9110 requires a 405 to advertise the methods that are allowed.
+        assert response["Allow"] == "POST"
+
 
 @pytest.mark.django_db
 class TestNormalizeView:
@@ -79,3 +85,9 @@ class TestNormalizeView:
             {"category_key": "kinesthesis", "score": "abc", "age": "4.0"},
         )
         assert response.status_code == HTTPStatus.OK
+
+    def test_get_returns_405_with_allow_header(self, client: Client) -> None:
+        response = client.get("/api/normalize/")
+        assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+        # RFC 9110 requires a 405 to advertise the methods that are allowed.
+        assert response["Allow"] == "POST"
